@@ -1,0 +1,841 @@
+<title>פנקס שמחות</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;600&display=swap">
+<style>
+:root{
+  /* Layout: one narrow ledger column; sticky title bar, fixed bottom tabs, forms rise from the bottom as sheets */
+  --bg:#F3F4F7; --surface:#FFFFFF; --ink:#18202F; --muted:#667085; --line:#E1E4EB;
+  --seal:#7B2D5B; --seal-ink:#FFFFFF; --seal-soft:#F4E8EF;
+  --in:#0F7466; --in-soft:#E2F1EE; --out:#9A5808; --out-soft:#F7EDDE;
+  --danger:#B42318; --scrim:rgba(14,18,28,.45);
+  --shadow:0 1px 2px rgba(24,32,47,.05),0 10px 30px rgba(24,32,47,.08);
+  --f-body:"Heebo",system-ui,"Segoe UI",Arial,sans-serif;
+  --f-num:"Rubik","Heebo",system-ui,"Segoe UI",sans-serif;
+  --navh:64px;
+  --av-s:42%; --av-bl:86%; --av-fl:28%; --av-band:92%;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111319; --surface:#1A1D25; --ink:#EBEDF2; --muted:#9AA1B1; --line:#2A2E39;
+    --seal:#E08DBA; --seal-ink:#1A1020; --seal-soft:#3A2331;
+    --in:#52C7B3; --in-soft:#16302C; --out:#EAA753; --out-soft:#33270F;
+    --danger:#FF7B6E; --scrim:rgba(0,0,0,.6);
+    --av-s:30%; --av-bl:27%; --av-fl:84%; --av-band:18%;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111319; --surface:#1A1D25; --ink:#EBEDF2; --muted:#9AA1B1; --line:#2A2E39;
+  --seal:#E08DBA; --seal-ink:#1A1020; --seal-soft:#3A2331;
+  --in:#52C7B3; --in-soft:#16302C; --out:#EAA753; --out-soft:#33270F;
+  --danger:#FF7B6E; --scrim:rgba(0,0,0,.6);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35);
+  --av-s:30%; --av-bl:27%; --av-fl:84%; --av-band:18%;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.45;
+  padding-bottom:calc(var(--navh) + env(safe-area-inset-bottom, 0px) + 28px)}
+body.no-nav{padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 28px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:10;background:var(--surface)}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--seal);outline-offset:2px}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top, 0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top .wrap{padding-block:14px 12px;display:grid;gap:12px}
+.brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.brand h1{margin:0;font-family:var(--f-num);font-weight:600;font-size:1.45rem;letter-spacing:-.01em}
+.brand .sub{color:var(--muted);font-size:.85rem}
+.bar .wrap{padding-block:10px;grid-template-columns:auto 1fr auto;align-items:center;gap:8px}
+.bar h1{margin:0;font-family:var(--f-num);font-weight:600;font-size:1.15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.iconbtn{width:40px;height:40px;border-radius:999px;border:0;background:transparent;display:grid;place-items:center;color:var(--ink)}
+.iconbtn:active{background:var(--line)}
+.textbtn{border:0;background:transparent;color:var(--seal);font-weight:500;padding:8px 4px}
+
+.search{position:relative}
+.search svg{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search input{width:100%;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 40px 0 12px;font-size:16px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:-2px;padding:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 14px;font-size:.9rem;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+
+/* banners */
+.note{margin-top:14px;border-radius:14px;padding:12px 14px;background:var(--seal-soft);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:.92rem}
+.note b{font-weight:500}
+.note .textbtn{padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+.note.warn{background:var(--out-soft)}
+
+/* people list */
+.listhead{display:flex;justify-content:space-between;align-items:center;padding:16px 0 6px;color:var(--muted);font-size:.85rem}
+.listhead select{border:0;background:transparent;color:var(--ink);font-weight:500;font-size:.9rem;padding:4px}
+.list{display:grid}
+.prow{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:start;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;padding:14px 0}
+.prow:last-child{border-bottom:0}
+.pmain{display:grid;min-width:0}
+.pname{font-size:1.05rem;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.psub{color:var(--muted);font-size:.85rem}
+.pfig{display:grid;justify-items:end;font-size:.85rem;gap:1px}
+.pfig .fin{color:var(--in)} .pfig .fout{color:var(--out)}
+.pfig b{font-family:var(--f-num);font-weight:500;font-variant-numeric:tabular-nums;font-size:.95rem}
+.pfig .none{color:var(--muted)}
+
+.empty{padding:40px 8px;text-align:center;color:var(--muted)}
+.empty strong{display:block;color:var(--ink);font-size:1.05rem;margin-bottom:4px;font-weight:500}
+
+/* fab */
+.fab{position:fixed;z-index:6;left:max(16px, env(safe-area-inset-left, 0px));bottom:calc(var(--navh) + env(safe-area-inset-bottom, 0px) + 16px);
+  border:0;border-radius:999px;background:var(--seal);color:var(--seal-ink);padding:14px 20px;font-weight:500;box-shadow:var(--shadow)}
+
+/* nav */
+.nav{position:fixed;z-index:7;inset:auto 0 0;background:var(--surface);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom, 0px);padding-left:env(safe-area-inset-left, 0px);padding-right:env(safe-area-inset-right, 0px)}
+.nav .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);height:var(--navh)}
+.nav button{border:0;background:transparent;display:grid;justify-items:center;align-content:center;gap:2px;font-size:.78rem;color:var(--muted)}
+.nav button[aria-current="page"]{color:var(--seal);font-weight:500}
+
+/* person card */
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;padding-top:16px;color:var(--muted);font-size:.92rem}
+.meta a{color:var(--ink)}
+.pnote{margin:8px 0 0;color:var(--muted);font-size:.92rem;white-space:pre-wrap}
+.ledger{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;border-radius:16px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.side{padding:14px 16px;display:grid;gap:2px}
+.side+.side{border-inline-start:1px solid var(--line)}
+.side .lbl{font-size:.85rem;font-weight:500}
+.side.in .lbl{color:var(--in)} .side.out .lbl{color:var(--out)}
+.side .big{font-family:var(--f-num);font-weight:600;font-size:1.6rem;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.side .cnt{color:var(--muted);font-size:.82rem}
+.balance{margin:12px 2px 0;font-size:.92rem;color:var(--muted)}
+.balance b{color:var(--ink);font-weight:500}
+.hint{margin-top:12px;border-radius:14px;padding:12px 14px;background:var(--in-soft);font-size:.92rem}
+.hint b{font-weight:500}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.btn{border:0;border-radius:12px;padding:12px 14px;font-weight:500;font-size:.95rem}
+.btn.in{background:var(--in-soft);color:var(--in)}
+.btn.out{background:var(--out-soft);color:var(--out)}
+.btn.seal{background:var(--seal);color:var(--seal-ink)}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--danger);border:1px solid var(--line)}
+.btn.danger[data-armed="1"]{background:var(--danger);color:var(--surface);border-color:var(--danger)}
+.sec{font-size:.8rem;letter-spacing:.04em;color:var(--muted);font-weight:500;margin:26px 0 4px}
+
+.erow{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);background:transparent;padding:13px 0}
+.erow:last-child{border-bottom:0}
+.tag{font-size:.75rem;font-weight:500;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.tag.in{background:var(--in-soft);color:var(--in)} .tag.out{background:var(--out-soft);color:var(--out)}
+.emain{display:grid;min-width:0}
+.etitle{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.esub{color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}
+.eamt{font-family:var(--f-num);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.eamt.in{color:var(--in)} .eamt.out{color:var(--out)} .eamt.zero{color:var(--muted);font-family:var(--f-body);font-weight:400;font-size:.85rem}
+
+/* events */
+.evrow{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;width:100%;text-align:start;border:0;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:16px}
+.evlist{display:grid;gap:12px;padding-top:16px}
+.evtitle{font-weight:500;font-size:1.05rem}
+.evsub{color:var(--muted);font-size:.85rem}
+.evtotal{font-family:var(--f-num);font-weight:600;font-size:1.25rem;font-variant-numeric:tabular-nums;color:var(--in)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
+.stats div{padding:12px 14px;display:grid}
+.stats div+div{border-inline-start:1px solid var(--line)}
+.stats span{color:var(--muted);font-size:.8rem}
+.stats b{font-family:var(--f-num);font-weight:600;font-size:1.2rem;font-variant-numeric:tabular-nums}
+.quick{margin-top:16px;border-radius:16px;padding:16px;background:var(--seal-soft);display:grid;gap:10px}
+.quick h2{margin:0;font-size:1rem;font-weight:500}
+.quick p{margin:0;color:var(--muted);font-size:.85rem}
+.quick input{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding:0 12px;font-size:16px}
+.qrow{display:grid;grid-template-columns:120px 1fr;gap:8px}
+.qname{position:relative}
+.sug{display:grid;margin-top:6px;border-radius:12px;background:var(--surface);overflow:hidden;box-shadow:var(--shadow)}
+.sug button{border:0;border-bottom:1px solid var(--line);background:transparent;text-align:start;padding:11px 12px;display:flex;justify-content:space-between;gap:8px}
+.sug button:last-child{border-bottom:0}
+.sug small{color:var(--muted)}
+.sug .new{color:var(--seal);font-weight:500}
+
+/* settings */
+.card{margin-top:16px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:16px;display:grid;gap:10px}
+.card h2{margin:0;font-size:1.02rem;font-weight:500}
+.card p{margin:0;color:var(--muted);font-size:.9rem}
+.card .btns{display:flex;flex-wrap:wrap;gap:8px}
+.card ol{margin:0;padding-inline-start:20px;color:var(--muted);font-size:.9rem;display:grid;gap:4px}
+.card textarea{width:100%;min-height:90px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:10px;font-size:14px;direction:ltr}
+.ok{color:var(--in);font-weight:500}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+/* sheet */
+.scrim{position:fixed;inset:0;z-index:20;background:var(--scrim)}
+.sheet{position:fixed;z-index:21;inset:auto 0 0;max-height:92vh;max-height:92dvh;overflow-y:auto;background:var(--surface);border-radius:20px 20px 0 0;box-shadow:var(--shadow);
+  padding-top:8px;padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 16px);animation:up .22s ease-out}
+.sheet>form,.sheet>div{max-width:640px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:grid;gap:12px}
+.sheet .grab{width:40px;height:4px;border-radius:4px;background:var(--line);margin:0 auto 6px}
+@keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion: reduce){.sheet{animation:none}}
+.sheethead{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.sheethead h2{margin:0;font-family:var(--f-num);font-weight:600;font-size:1.2rem}
+.sheethead .who{color:var(--muted);font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.fld{display:grid;gap:4px;min-width:0}
+.fld>span{font-size:.85rem;color:var(--muted)}
+.fld input,.fld select,.fld textarea{width:100%;min-width:0;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+.fld textarea{height:auto;min-height:76px;padding:10px 12px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border-radius:12px;padding:4px}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0}
+.seg span{display:block;text-align:center;padding:9px 6px;border-radius:9px;font-weight:500;color:var(--muted);font-size:.93rem}
+.seg input:checked+span{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg input[value="in"]:checked+span{color:var(--in)}
+.seg input[value="out"]:checked+span{color:var(--out)}
+.seg input:focus-visible+span{outline:2px solid var(--seal)}
+.sheetbtns{display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}
+.sheetbtns .seal{flex:1}
+.err{color:var(--danger);font-size:.88rem;margin:0}
+.linkbtn{border:0;background:transparent;color:var(--seal);padding:2px 0;text-align:start;font-weight:500}
+
+.toast{position:fixed;z-index:30;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(var(--navh) + env(safe-area-inset-bottom, 0px) + 80px);
+  background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 16px;font-size:.92rem;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%)}
+/* avatars */
+.av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-num);font-weight:600;font-size:1rem;letter-spacing:.02em;
+  background:hsl(var(--h) var(--av-s) var(--av-bl));color:hsl(var(--h) var(--av-s) var(--av-fl))}
+.av.lg{width:84px;height:84px;font-size:1.75rem;box-shadow:0 0 0 5px var(--surface)}
+.erow .av{width:36px;height:36px;font-size:.85rem}
+
+/* profile hero */
+.hero{background:linear-gradient(180deg,hsl(var(--h) var(--av-s) var(--av-band)) 0%,var(--bg) 100%)}
+.hero .wrap{padding-block:26px 4px;display:grid;justify-items:center;text-align:center;gap:10px}
+.hero h2{margin:0;font-family:var(--f-num);font-weight:600;font-size:1.6rem;line-height:1.2;text-wrap:balance}
+.tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.pill{font-size:.82rem;border-radius:999px;padding:3px 12px;background:var(--surface);color:var(--muted)}
+.qact{display:flex;justify-content:center;gap:26px;margin-top:4px}
+.qact a{display:grid;justify-items:center;gap:5px;color:var(--ink);text-decoration:none;font-size:.8rem}
+.qact .ic{width:50px;height:50px;border-radius:50%;background:var(--surface);box-shadow:var(--shadow);display:grid;place-items:center;color:var(--seal)}
+
+/* details */
+.details{margin-top:18px;border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:2px 16px}
+.drow{display:grid;grid-template-columns:22px 1fr;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.drow:last-child{border-bottom:0}
+.dic{color:var(--muted);display:grid;place-items:center}
+.dv{display:grid;min-width:0}
+.dv small{color:var(--muted);font-size:.78rem}
+.dv span,.dv a{overflow-wrap:anywhere;white-space:pre-wrap}
+.dv a{color:var(--seal);text-decoration:none}
+.addd{margin-top:16px}
+
+/* ledger bar */
+.bbar{grid-column:1 / -1;display:flex;height:6px;background:var(--line)}
+.bbar i{display:block;min-width:0}
+.bbar .in{background:var(--in)} .bbar .out{background:var(--out)}
+
+/* split timeline: right = they gave us, left = we gave them */
+.tl-head{display:grid;grid-template-columns:1fr 28px 1fr;font-size:.8rem;font-weight:500;padding-bottom:6px}
+.tl-head .in{color:var(--in)} .tl-head .out{color:var(--out);text-align:end}
+.tl{position:relative;display:grid;grid-template-columns:1fr 28px 1fr;row-gap:10px;padding-block:4px}
+.tl::before{content:"";position:absolute;top:0;bottom:0;inset-inline-start:calc(50% - 1px);width:2px;background:var(--line)}
+.tl .yr{grid-column:1 / -1;justify-self:center;position:relative;z-index:1;background:var(--bg);color:var(--muted);font-family:var(--f-num);font-size:.8rem;padding:2px 12px;border:1px solid var(--line);border-radius:999px;margin-block:4px}
+.dot{grid-column:2;justify-self:center;align-self:center;width:12px;height:12px;border-radius:50%;background:var(--bg);border:3px solid currentColor;position:relative;z-index:1}
+.dot.in{color:var(--in)} .dot.out{color:var(--out)}
+.dot.last{width:16px;height:16px;background:currentColor;box-shadow:0 0 0 4px var(--bg)}
+.tcard{border:0;text-align:start;background:var(--surface);border-radius:14px;padding:10px 12px;box-shadow:var(--shadow);display:grid;gap:2px;width:100%;min-width:0;align-self:center}
+.tcard.in{grid-column:1} .tcard.out{grid-column:3}
+.tt{font-weight:500;font-size:.92rem;line-height:1.3;overflow-wrap:anywhere}
+.td{color:var(--muted);font-size:.78rem}
+.ta{font-family:var(--f-num);font-weight:600;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.tcard.in .ta{color:var(--in)} .tcard.out .ta{color:var(--out)}
+.tcard .ta.zero{font-family:var(--f-body);font-weight:400;font-size:.85rem;color:var(--muted)}
+.tn{color:var(--muted);font-size:.78rem;overflow-wrap:anywhere}
+.tcard.last.in{box-shadow:0 0 0 2px var(--in),var(--shadow)}
+.tcard.last.out{box-shadow:0 0 0 2px var(--out),var(--shadow)}
+.badge{justify-self:start;font-size:.7rem;font-weight:700;padding:2px 9px;border-radius:999px;color:var(--surface);margin-bottom:3px}
+.tcard.in .badge{background:var(--in)} .tcard.out .badge{background:var(--out)}
+@media (max-width:380px){.qrow{grid-template-columns:1fr}.side .big{font-size:1.35rem}.tcard{padding:9px 10px}}
+</style>
+
+<div id="app" dir="rtl" lang="he">
+  <main id="view"></main>
+  <nav class="nav" id="nav" aria-label="ניווט">
+    <div class="in">
+      <button type="button" data-act="tab" data-tab="people">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M17.5 14.8c2 .7 3.4 2.4 4 5.2"/></svg>
+        אנשים
+      </button>
+      <button type="button" data-act="tab" data-tab="events">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg>
+        השמחות שלנו
+      </button>
+      <button type="button" data-act="tab" data-tab="settings">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3.5v11M7.5 10 12 14.5 16.5 10"/><path d="M4 15.5v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+        גיבוי
+      </button>
+    </div>
+  </nav>
+  <div id="sheetHost"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <datalist id="titleSug">
+    <option value="חתונה של "></option><option value="בר מצווה של "></option><option value="בת מצווה של "></option>
+    <option value="ברית ל"></option><option value="זבד הבת ל"></option><option value="אירוסין של "></option><option value="שבע ברכות ל"></option>
+  </datalist>
+</div>
+
+<script>
+(function(){
+'use strict';
+var KEY='pinkas-smachot-v1';
+var $=function(s,r){return (r||document).querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)};
+var nf=new Intl.NumberFormat('he-IL',{maximumFractionDigits:0});
+var money=function(n){return '₪'+nf.format(Math.round(n||0))};
+var fmtDate=function(d){if(!d)return '';var p=d.split('-');return (+p[2])+'.'+(+p[1])+'.'+p[0]};
+var heCmp=function(a,b){return a.localeCompare(b,'he')};
+var parseAmount=function(v){var s=String(v||'').replace(/[^\d.]/g,'');if(!s)return null;var n=Math.round(parseFloat(s));return isFinite(n)?n:null};
+var topLevel=(function(){try{return window.self===window.top}catch(e){return false}})();
+
+/* ---------- data ---------- */
+var storageOk=true;
+function blank(){return {v:1,demo:false,people:[],events:[],entries:[],lastBackup:0}}
+function load(){try{var t=localStorage.getItem(KEY);if(t){var d=JSON.parse(t);if(d&&d.people&&d.entries)return d}}catch(e){storageOk=false}return null}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));storageOk=true}catch(e){storageOk=false}}
+function demo(){
+  var now=Date.now();
+  var P=function(name,group,x){var p={id:uid(),name:name,group:group,phone:'',phone2:'',city:'',address:'',email:'',note:'',ts:now};for(var k in x)p[k]=x[k];return p};
+  var people=[
+    P('משפחת לוי (דוד ורחל)','משפחה',{phone:'050-1234567',phone2:'052-7654321',city:'ירושלים',address:'רחוב הגפן 12'}),
+    P('יוסי ומיכל כהן','חברים',{phone:'054-1112233',city:'מודיעין'}),
+    P('דודה מרים','משפחה',{city:'בני ברק',note:'תמיד מביאה גם מתנה קטנה לילדים'}),
+    P('משפחת פרץ','שכנים',{city:'בית שמש',address:'נחל לכיש 5'}),
+    P('אבי אברהם','עבודה',{})];
+  var V=function(title,date){return {id:uid(),title:title,date:date,ts:now}};
+  var events=[V('בר מצווה של נתנאל','2024-03-14'),V('חתונה של אליה','2025-08-21')];
+  var E=function(pi,dir,o){var e={id:uid(),pid:people[pi].id,dir:dir,eid:'',title:'',date:'',amount:null,gift:'',note:'',ts:now};for(var k in o)e[k]=o[k];return e};
+  var entries=[
+    E(0,'in',{eid:events[0].id,amount:500}),E(0,'in',{eid:events[1].id,amount:1000}),E(0,'out',{title:'חתונה של שירה, הבת שלהם',date:'2023-06-10',amount:800}),E(0,'out',{title:'בר מצווה של יונתן',date:'2026-01-15',amount:600,note:'באנו עם כל הילדים'}),
+    E(1,'in',{eid:events[1].id,amount:600}),E(1,'out',{title:'ברית לבן שלהם',date:'2024-11-02',amount:300}),
+    E(2,'in',{eid:events[0].id,amount:360,gift:'ספר תהילים מעוצב'}),E(2,'in',{eid:events[1].id,amount:1800}),
+    E(3,'in',{eid:events[1].id,amount:400}),E(3,'out',{title:'בת מצווה של נועה',date:'2025-02-20',amount:250}),E(3,'out',{title:'חתונה של הבן הגדול',date:'2026-05-12',amount:400}),
+    E(4,'in',{eid:events[1].id,amount:500})
+  ];
+  return {v:2,demo:true,people:people,events:events,entries:entries,lastBackup:0};
+}
+var db=load();
+if(!db||(db.demo&&db.v!==2)){db=demo();save()}
+
+var IC=(function(){
+  var s=function(d){return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'};
+  return {
+    phone:s('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>'),
+    chat:s('<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19.3z"/>'),
+    nav:s('<path d="M3 11 21 3l-8 18-2-8z"/>'),
+    pin:s('<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+    mail:s('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6 8.5 7 8.5-7"/>'),
+    note:s('<path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h4"/>')
+  };
+})();
+function hueOf(s){var h=7;s=String(s||'');for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
+function initials(name){
+  var w=String(name||'').replace(/\(.*?\)/g,' ').replace(/^\s*(משפחת|משפ['׳]?)\s+/,'').trim().split(/\s+/).filter(Boolean);
+  if(!w.length)return '?';return w[0].charAt(0)+(w.length>1?w[w.length-1].charAt(0):'');
+}
+function avatar(p,lg){return '<span class="av'+(lg?' lg':'')+'" style="--h:'+hueOf(p.name)+'" aria-hidden="true">'+esc(initials(p.name))+'</span>'}
+function telHref(s){return 'tel:'+String(s).replace(/[^\d+]/g,'')}
+function waNum(s){var d=String(s).replace(/\D/g,'');if(d.charAt(0)==='0')d='972'+d.slice(1);return d}
+function wazeHref(a){return 'https://waze.com/ul?q='+encodeURIComponent(a)+'&navigate=yes'}
+
+function pById(id){for(var i=0;i<db.people.length;i++)if(db.people[i].id===id)return db.people[i];return null}
+function evById(id){for(var i=0;i<db.events.length;i++)if(db.events[i].id===id)return db.events[i];return null}
+function enrich(e){
+  if(e.dir==='in'){var ev=evById(e.eid);return Object.assign({},e,{title:ev?ev.title:'שמחה שנמחקה',date:ev?ev.date:''})}
+  return e;
+}
+function byDateDesc(a,b){var x=(b.date||'')+'|'+b.ts,y=(a.date||'')+'|'+a.ts;return x<y?-1:x>y?1:0}
+function totalsMap(){
+  var m={};
+  db.people.forEach(function(p){m[p.id]={tin:0,tout:0,nin:0,nout:0,last:''}});
+  db.entries.forEach(function(e){var t=m[e.pid];if(!t)return;
+    var d=e.dir==='in'?((evById(e.eid)||{}).date||''):(e.date||'');
+    if(e.dir==='in'){t.tin+=e.amount||0;t.nin++}else{t.tout+=e.amount||0;t.nout++}
+    if(d>t.last)t.last=d;});
+  return m;
+}
+
+/* ---------- ui state ---------- */
+var ui={tab:'people',q:'',group:'',sort:'name',evSort:'amount',stack:[],sheet:false,qpid:null,pendingImport:null};
+var histDepth=0,ignorePops=0;
+function depth(){return ui.stack.length+(ui.sheet?1:0)}
+function syncHist(){
+  if(!topLevel)return;
+  var d=depth();
+  try{
+    while(histDepth<d){history.pushState({pk:histDepth+1},'');histDepth++}
+    if(histDepth>d){ignorePops++;history.go(d-histDepth);histDepth=d}
+  }catch(e){}
+}
+window.addEventListener('popstate',function(){
+  if(ignorePops>0){ignorePops--;return}
+  histDepth=Math.max(0,histDepth-1);
+  if(ui.sheet){closeSheetDom();return}
+  if(ui.stack.length){popView(true)}
+});
+
+function openView(type,id){ui.stack.push({type:type,id:id,y:window.scrollY});render();window.scrollTo(0,0);syncHist()}
+function popView(fromHist){var t=ui.stack.pop();render();if(t)window.scrollTo(0,t.y||0);if(!fromHist)syncHist()}
+
+/* ---------- render ---------- */
+function render(){
+  var top=ui.stack[ui.stack.length-1];
+  var v=$('#view');
+  if(top){
+    v.innerHTML=top.type==='person'?personView(top.id):eventView(top.id);
+    $('#nav').hidden=true;document.body.classList.add('no-nav');
+  }else{
+    v.innerHTML=ui.tab==='people'?peopleTab():ui.tab==='events'?eventsTab():settingsTab();
+    $('#nav').hidden=false;document.body.classList.remove('no-nav');
+    if(ui.tab==='people')fillPeople();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.nav button'),function(b){
+    if(b.dataset.tab===ui.tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  });
+}
+
+function banners(){
+  var h='';
+  if(db.demo)h+='<div class="note"><span><b>אלה נתוני דוגמה</b> כדי לראות איך זה עובד.</span><button class="textbtn" data-act="clear-demo">מחיקה והתחלה נקייה</button></div>';
+  if(!storageOk)h+='<div class="note warn"><span>הדפדפן הזה לא שומר נתונים. מה שנרשם עכשיו יימחק כשסוגרים.</span></div>';
+  else if(!db.demo&&db.entries.length>=5){
+    var days=db.lastBackup?Math.floor((Date.now()-db.lastBackup)/864e5):null;
+    if(days===null||days>=30)h+='<div class="note warn"><span>'+(days===null?'עוד לא נעשה גיבוי.':'הגיבוי האחרון לפני '+days+' ימים.')+' הנתונים שמורים רק בטלפון הזה.</span><button class="textbtn" data-act="tab" data-tab="settings">לגיבוי</button></div>';
+  }
+  return h;
+}
+
+function peopleTab(){
+  var groups=[];db.people.forEach(function(p){if(p.group&&groups.indexOf(p.group)<0)groups.push(p.group)});groups.sort(heCmp);
+  var chip=function(val,label){return '<button type="button" class="chip" data-act="group" data-g="'+esc(val)+'" aria-pressed="'+(ui.group===val)+'">'+esc(label)+'</button>'};
+  return '<header class="top"><div class="wrap">'+
+    '<div class="brand"><h1>פנקס שמחות</h1><span class="sub num">'+db.people.length+' אנשי קשר</span></div>'+
+    '<div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>'+
+    '<input id="q" type="search" placeholder="חיפוש לפי שם, טלפון או הערה" value="'+esc(ui.q)+'" autocomplete="off" aria-label="חיפוש"></div>'+
+    (groups.length?'<div class="chips">'+chip('','כולם')+groups.map(function(g){return chip(g,g)}).join('')+'</div>':'')+
+  '</div></header>'+
+  '<section class="wrap">'+banners()+
+    '<div class="listhead"><span id="pcount"></span><label>מיון: <select id="psort" aria-label="מיון">'+
+      ['name:לפי שם','recent:שמחה אחרונה','gave:מי נתן הכי הרבה','diff:הפרש הכי גדול'].map(function(o){var a=o.split(':');return '<option value="'+a[0]+'"'+(ui.sort===a[0]?' selected':'')+'>'+a[1]+'</option>'}).join('')+
+    '</select></label></div>'+
+    '<div id="plist" class="list"></div>'+
+  '</section>'+
+  '<button type="button" class="fab" data-act="new-person">+ איש קשר</button>';
+}
+function fillPeople(){
+  var m=totalsMap(),q=ui.q.trim().toLowerCase();
+  var list=db.people.filter(function(p){
+    if(ui.group&&p.group!==ui.group)return false;
+    if(!q)return true;
+    return [p.name,p.phone,p.phone2,p.city,p.address,p.email,p.note,p.group].join(' ').toLowerCase().indexOf(q)>=0;
+  });
+  list.sort(function(a,b){var A=m[a.id],B=m[b.id];
+    if(ui.sort==='recent')return (B.last>A.last?1:B.last<A.last?-1:heCmp(a.name,b.name));
+    if(ui.sort==='gave')return B.tin-A.tin||heCmp(a.name,b.name);
+    if(ui.sort==='diff')return Math.abs(B.tin-B.tout)-Math.abs(A.tin-A.tout)||heCmp(a.name,b.name);
+    return heCmp(a.name,b.name);});
+  $('#pcount').textContent=list.length===db.people.length?list.length+' אנשים':list.length+' מתוך '+db.people.length;
+  var el=$('#plist');
+  if(!db.people.length){el.innerHTML='<div class="empty"><strong>הפנקס ריק</strong>מוסיפים איש קשר בכפתור למטה, או רושמים מעטפות מתוך "השמחות שלנו".</div>';return}
+  if(!list.length){el.innerHTML='<div class="empty"><strong>לא נמצא</strong>אין איש קשר שמתאים לחיפוש.</div>';return}
+  el.innerHTML=list.map(function(p){var t=m[p.id];var n=t.nin+t.nout;
+    var sub=[p.city,p.group].filter(Boolean).join(' · ');
+    return '<button type="button" class="prow" data-act="open-person" data-id="'+p.id+'">'+avatar(p)+
+      '<span class="pmain"><span class="pname">'+esc(p.name)+'</span><span class="psub">'+esc(sub||'ללא קבוצה')+(n?' · '+n+' רישומים':'')+'</span></span>'+
+      '<span class="pfig">'+(n?'<span class="fin">קיבלנו <b>'+money(t.tin)+'</b></span><span class="fout">נתנו <b>'+money(t.tout)+'</b></span>':'<span class="none">אין רישומים</span>')+'</span>'+
+    '</button>'}).join('');
+}
+
+function backBar(title,editAct,id){
+  return '<header class="top bar"><div class="wrap">'+
+    '<button type="button" class="iconbtn" data-act="back" aria-label="חזרה"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>'+
+    '<h1>'+esc(title)+'</h1>'+
+    (editAct?'<button type="button" class="textbtn" data-act="'+editAct+'" data-id="'+id+'">עריכה</button>':'<span></span>')+
+  '</div></header>';
+}
+function entryRow(e,showName){
+  var amt=e.amount!=null?'<span class="eamt '+e.dir+'">'+money(e.amount)+'</span>':'<span class="eamt zero">'+(e.gift?'מתנה':'ללא סכום')+'</span>';
+  var sub=[];if(showName){}else if(e.date)sub.push(fmtDate(e.date));
+  if(e.gift)sub.push('מתנה: '+e.gift);if(e.note)sub.push(e.note);
+  var title=showName?((pById(e.pid)||{}).name||'?'):e.title;
+  return '<button type="button" class="erow" data-act="edit-entry" data-id="'+e.id+'">'+
+    (showName?avatar(pById(e.pid)||{name:'?'}):'<span class="tag '+e.dir+'">'+(e.dir==='in'?'נתנו לנו':'נתנו להם')+'</span>')+
+    '<span class="emain"><span class="etitle">'+esc(title)+'</span>'+(sub.length?'<span class="esub">'+esc(sub.join(' · '))+'</span>':'')+'</span>'+amt+
+  '</button>';
+}
+function personView(id){
+  var p=pById(id);if(!p)return backBar('לא נמצא')+'<div class="wrap empty">איש הקשר נמחק.</div>';
+  var list=db.entries.filter(function(e){return e.pid===id}).map(enrich).sort(byDateDesc);
+  var tin=0,tout=0,nin=0,nout=0;list.forEach(function(e){if(e.dir==='in'){tin+=e.amount||0;nin++}else{tout+=e.amount||0;nout++}});
+  var diff=tin-tout;
+  var bal=!list.length?'':diff>0?'הם נתנו לנו <b>'+money(diff)+'</b> יותר ממה שאנחנו נתנו להם.':diff<0?'אנחנו נתנו להם <b>'+money(-diff)+'</b> יותר ממה שהם נתנו לנו.':'הסכומים מאוזנים.';
+  var lastIn=null;for(var i=0;i<list.length;i++)if(list[i].dir==='in'&&list[i].amount){lastIn=list[i];break}
+  var hint=lastIn?'<div class="hint">הולכים לשמחה שלהם? בשמחה האחרונה שלנו (<b>'+esc(lastIn.title)+'</b>'+(lastIn.date?', '+fmtDate(lastIn.date):'')+') הם נתנו <b class="num">'+money(lastIn.amount)+'</b>.</div>':'';
+  var cnt=function(n){return n===0?'עוד אין':n===1?'בשמחה אחת':'ב־'+n+' שמחות'};
+  var addr=[p.address,p.city].filter(Boolean).join(', ');
+  var qa=function(href,label,ic){return '<a href="'+esc(href)+'"'+(/^https/.test(href)?' target="_blank" rel="noopener"':'')+'><span class="ic">'+ic+'</span>'+label+'</a>'};
+  var acts=(p.phone?qa(telHref(p.phone),'התקשרות',IC.phone)+qa('https://wa.me/'+waNum(p.phone),'וואטסאפ',IC.chat):'')+(addr?qa(wazeHref(addr),'ניווט',IC.nav):'');
+  var drow=function(ic,label,val,href){return '<div class="drow"><span class="dic">'+ic+'</span><span class="dv"><small>'+label+'</small>'+
+    (href?'<a href="'+esc(href)+'"'+(/^https/.test(href)?' target="_blank" rel="noopener"':'')+(/^tel/.test(href)?' class="num" dir="ltr" style="justify-self:start"':'')+'>'+esc(val)+'</a>':'<span>'+esc(val)+'</span>')+'</span></div>'};
+  var det=(p.phone?drow(IC.phone,'טלפון',p.phone,telHref(p.phone)):'')+(p.phone2?drow(IC.phone,'טלפון נוסף',p.phone2,telHref(p.phone2)):'')+
+    (addr?drow(IC.pin,'כתובת',addr,wazeHref(addr)):'')+(p.email?drow(IC.mail,'מייל',p.email,'mailto:'+p.email):'')+(p.note?drow(IC.note,'הערה',p.note):'');
+  return backBar('כרטיס איש קשר','edit-person',id)+
+  '<div class="hero" style="--h:'+hueOf(p.name)+'"><div class="wrap">'+avatar(p,true)+'<h2>'+esc(p.name)+'</h2>'+
+    ((p.group||p.city)?'<div class="tags">'+(p.group?'<span class="pill">'+esc(p.group)+'</span>':'')+(p.city?'<span class="pill">'+esc(p.city)+'</span>':'')+'</div>':'')+
+    (acts?'<div class="qact">'+acts+'</div>':'')+
+  '</div></div>'+
+  '<section class="wrap">'+
+    (det?'<div class="details">'+det+'</div>':'<button type="button" class="linkbtn addd" data-act="edit-person" data-id="'+id+'">+ הוספת טלפון, כתובת ועיר</button>')+
+    '<div class="ledger"><div class="side in"><span class="lbl">הם נתנו לנו</span><span class="big">'+money(tin)+'</span><span class="cnt">'+cnt(nin)+'</span></div>'+
+    '<div class="side out"><span class="lbl">אנחנו נתנו להם</span><span class="big">'+money(tout)+'</span><span class="cnt">'+cnt(nout)+'</span></div>'+
+    (tin+tout>0?'<div class="bbar" aria-hidden="true"><i class="in" style="flex:'+tin+'"></i><i class="out" style="flex:'+tout+'"></i></div>':'')+'</div>'+
+    (bal?'<p class="balance">'+bal+'</p>':'')+hint+
+    '<div class="actions"><button type="button" class="btn in" data-act="new-entry" data-dir="in" data-pid="'+id+'">+ הם נתנו לנו</button><button type="button" class="btn out" data-act="new-entry" data-dir="out" data-pid="'+id+'">+ אנחנו נתנו להם</button></div>'+
+    '<h2 class="sec">ציר השמחות</h2>'+timeline(list)+
+  '</section>';
+}
+function timeline(list){
+  if(!list.length)return '<div class="empty">עוד אין רישומים. מוסיפים בכפתורים למעלה.</div>';
+  var lastIn=null,lastOut=null;
+  list.forEach(function(e){if(e.dir==='in'&&!lastIn)lastIn=e.id;if(e.dir==='out'&&!lastOut)lastOut=e.id});
+  var out=[],r=1,curY=null;
+  list.forEach(function(e){
+    var y=e.date?e.date.slice(0,4):'ללא תאריך';
+    if(y!==curY){out.push('<span class="yr num" style="grid-row:'+r+'">'+y+'</span>');r++;curY=y}
+    var last=e.id===lastIn||e.id===lastOut;
+    var sub=[];if(e.gift)sub.push('מתנה: '+e.gift);if(e.note)sub.push(e.note);
+    out.push('<span class="dot '+e.dir+(last?' last':'')+'" style="grid-row:'+r+'"></span>');
+    out.push('<button type="button" class="tcard '+e.dir+(last?' last':'')+'" style="grid-row:'+r+'" data-act="edit-entry" data-id="'+e.id+'">'+
+      (last?'<span class="badge">★ האחרון</span>':'')+
+      '<span class="tt">'+esc(e.title)+'</span>'+
+      (e.date?'<span class="td num">'+fmtDate(e.date)+'</span>':'')+
+      (e.amount!=null?'<span class="ta">'+money(e.amount)+'</span>':'<span class="ta zero">'+(e.gift?'מתנה':'ללא סכום')+'</span>')+
+      (sub.length?'<span class="tn">'+esc(sub.join(' · '))+'</span>':'')+
+    '</button>');
+    r++;
+  });
+  return '<div class="tl-head"><span class="in">→ הם נתנו לנו</span><span></span><span class="out">אנחנו נתנו להם ←</span></div><div class="tl">'+out.join('')+'</div>';
+}
+
+function eventsTab(){
+  var evs=db.events.slice().sort(byDateDesc);
+  var rows=evs.map(function(ev){
+    var es=db.entries.filter(function(e){return e.eid===ev.id&&e.dir==='in'});
+    var sum=es.reduce(function(s,e){return s+(e.amount||0)},0);
+    return '<button type="button" class="evrow" data-act="open-event" data-id="'+ev.id+'"><span><span class="evtitle">'+esc(ev.title)+'</span><br><span class="evsub">'+(ev.date?fmtDate(ev.date)+' · ':'')+es.length+' רישומים</span></span><span class="evtotal">'+money(sum)+'</span></button>';
+  }).join('');
+  return '<header class="top"><div class="wrap"><div class="brand"><h1>השמחות שלנו</h1><span class="sub">כל המעטפות שקיבלנו, לפי שמחה</span></div></div></header>'+
+  '<section class="wrap">'+banners()+
+    (evs.length?'<div class="evlist">'+rows+'</div>':'<div class="empty"><strong>עוד אין שמחות</strong>מוסיפים שמחה (חתונה, בר מצווה…) ואז רושמים בה את כל המעטפות ברצף.</div>')+
+  '</section>'+
+  '<button type="button" class="fab" data-act="new-event">+ שמחה שלנו</button>';
+}
+function eventView(id){
+  var ev=evById(id);if(!ev)return backBar('לא נמצא')+'<div class="wrap empty">השמחה נמחקה.</div>';
+  var es=db.entries.filter(function(e){return e.eid===id&&e.dir==='in'});
+  var sum=0,withAmt=0;es.forEach(function(e){if(e.amount){sum+=e.amount;withAmt++}});
+  var sorted=es.slice();
+  if(ui.evSort==='amount')sorted.sort(function(a,b){return (b.amount||0)-(a.amount||0)});
+  else if(ui.evSort==='name')sorted.sort(function(a,b){return heCmp((pById(a.pid)||{}).name||'',(pById(b.pid)||{}).name||'')});
+  else sorted.sort(function(a,b){return b.ts-a.ts});
+  return backBar(ev.title,'edit-event',id)+
+  '<section class="wrap">'+
+    (ev.date?'<div class="meta"><span class="num">'+fmtDate(ev.date)+'</span></div>':'')+
+    '<div class="stats"><div><span>סך הכול</span><b>'+money(sum)+'</b></div><div><span>רישומים</span><b>'+es.length+'</b></div><div><span>ממוצע</span><b>'+money(withAmt?sum/withAmt:0)+'</b></div></div>'+
+    '<form class="quick" data-form="quick" data-eid="'+id+'" autocomplete="off">'+
+      '<h2>רישום מעטפות</h2><p>מקלידים שם, בוחרים מהרשימה (או יוצרים איש קשר חדש) ומוסיפים סכום. אחרי כל רישום השדות מתנקים לרישום הבא.</p>'+
+      '<div class="qname"><input id="qn" placeholder="שם" aria-label="שם" autocomplete="off"><div id="qsug" class="sug" hidden></div></div>'+
+      '<div class="qrow"><input id="qa" inputmode="numeric" placeholder="סכום ₪" aria-label="סכום"><input id="qnote" placeholder="מתנה או הערה (לא חובה)" aria-label="מתנה או הערה"></div>'+
+      '<button type="submit" class="btn seal">רישום</button>'+
+    '</form>'+
+    '<div class="listhead"><span>מי נתן</span><label>מיון: <select id="esort" aria-label="מיון">'+
+      ['amount:לפי סכום','name:לפי שם','recent:אחרונים שנרשמו'].map(function(o){var a=o.split(':');return '<option value="'+a[0]+'"'+(ui.evSort===a[0]?' selected':'')+'>'+a[1]+'</option>'}).join('')+
+    '</select></label></div>'+
+    (sorted.length?'<div class="list">'+sorted.map(function(e){return entryRow(e,true)}).join('')+'</div>':'<div class="empty">עוד לא נרשמו מעטפות בשמחה הזו.</div>')+
+  '</section>';
+}
+
+function settingsTab(){
+  var standalone=false;try{standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){}
+  var last=db.lastBackup?new Date(db.lastBackup):null;
+  var imp=ui.pendingImport;
+  return '<header class="top"><div class="wrap"><div class="brand"><h1>גיבוי והגדרות</h1><span class="sub num">'+db.people.length+' אנשים · '+db.entries.length+' רישומים</span></div></div></header>'+
+  '<section class="wrap">'+banners()+
+    '<div class="card"><h2>גיבוי</h2><p>הנתונים נשמרים רק בטלפון הזה, בלי אינטרנט ובלי שרת. אם הטלפון הולך לאיבוד, הגיבוי הוא העותק היחיד. כדאי לשלוח אותו לעצמכם בוואטסאפ או למייל פעם בחודש.</p>'+
+      '<p>'+(last?'גיבוי אחרון: <span class="num">'+last.toLocaleDateString('he-IL')+'</span>':'עוד לא נעשה גיבוי.')+'</p>'+
+      '<div class="btns"><button type="button" class="btn seal" data-act="export-json">שמירת קובץ גיבוי</button><button type="button" class="btn ghost" data-act="export-csv">ייצוא לאקסל</button><button type="button" class="btn ghost" data-act="copy-json">העתקת הגיבוי כטקסט</button></div></div>'+
+    '<div class="card"><h2>שחזור מגיבוי</h2><p>טוען קובץ גיבוי ומחליף בו את כל מה שיש עכשיו בפנקס.</p>'+
+      (imp?'<p class="ok">נמצא גיבוי עם '+imp.people.length+' אנשים ו־'+imp.entries.length+' רישומים.</p><div class="btns"><button type="button" class="btn danger" data-act="do-import">החלפת הנתונים בגיבוי</button><button type="button" class="btn ghost" data-act="cancel-import">ביטול</button></div>':
+      '<div class="btns"><label class="btn ghost filebtn">בחירת קובץ גיבוי<input type="file" id="impfile" accept=".json,application/json,text/plain"></label></div>'+
+      '<textarea id="imptext" placeholder="או מדביקים כאן טקסט של גיבוי" aria-label="טקסט גיבוי"></textarea><div class="btns"><button type="button" class="btn ghost" data-act="import-text">טעינה מהטקסט</button></div>')+
+    '</div>'+
+    '<div class="card"><h2>התקנה על הטלפון</h2>'+(standalone?'<p class="ok">הפנקס מותקן ועובד גם בלי אינטרנט.</p>':
+      '<p>אחרי ההתקנה הפנקס נפתח מאייקון במסך הבית ועובד גם בלי אינטרנט.</p><ol><li>אנדרואיד: בכרום, תפריט ⋮ ואז "התקנת אפליקציה" או "הוספה למסך הבית".</li><li>אייפון: בספארי, כפתור השיתוף ואז "הוספה למסך הבית".</li></ol>')+'</div>'+
+    '<div class="card"><h2>מחיקה</h2><p>'+(db.demo?'מוחק את נתוני הדוגמה ומתחיל פנקס ריק.':'מוחק את כל האנשים, השמחות והרישומים מהטלפון הזה. כדאי לשמור גיבוי לפני.')+'</p>'+
+      '<div class="btns"><button type="button" class="btn danger" data-act="wipe">'+(db.demo?'מחיקת הדוגמה':'מחיקת כל הנתונים')+'</button></div></div>'+
+  '</section>';
+}
+
+/* ---------- sheets ---------- */
+function openSheet(html){
+  $('#sheetHost').innerHTML='<div class="scrim" data-act="close-sheet"></div><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>'+html+'</div>';
+  ui.sheet=true;syncHist();
+  var f=$('#sheetHost [autofocus]');if(f)setTimeout(function(){try{f.focus()}catch(e){}},60);
+}
+function closeSheetDom(){$('#sheetHost').innerHTML='';ui.sheet=false}
+function closeSheet(){closeSheetDom();syncHist()}
+
+function personSheet(id){
+  var p=id?pById(id):null;
+  var groups=['משפחה','חברים','שכנים','עבודה','קהילה'];db.people.forEach(function(x){if(x.group&&groups.indexOf(x.group)<0)groups.push(x.group)});
+  var n=p?db.entries.filter(function(e){return e.pid===id}).length:0;
+  var canPick=!p&&('contacts' in navigator)&&('ContactsManager' in window);
+  return '<form data-form="person" data-id="'+(id||'')+'" novalidate>'+
+    '<div class="sheethead"><h2>'+(p?'עריכת איש קשר':'איש קשר חדש')+'</h2></div>'+
+    (canPick?'<button type="button" class="linkbtn" data-act="pick-contact">בחירה מאנשי הקשר בטלפון</button>':'')+
+    '<label class="fld"><span>שם (אדם, זוג או משפחה)</span><input name="name" value="'+esc(p?p.name:'')+'" placeholder="למשל: משפחת לוי" autofocus></label>'+
+    '<div class="two"><label class="fld"><span>קבוצה</span><input name="group" list="grpList" value="'+esc(p?p.group:'')+'" placeholder="משפחה, חברים…"></label>'+
+    '<label class="fld"><span>עיר</span><input name="city" value="'+esc(p?p.city:'')+'" placeholder="בית שמש"></label></div>'+
+    '<label class="fld"><span>כתובת</span><input name="address" value="'+esc(p?p.address:'')+'" placeholder="רחוב ומספר בית"></label>'+
+    '<div class="two"><label class="fld"><span>טלפון</span><input name="phone" type="tel" inputmode="tel" value="'+esc(p?p.phone:'')+'" dir="ltr"></label>'+
+    '<label class="fld"><span>טלפון נוסף</span><input name="phone2" type="tel" inputmode="tel" value="'+esc(p?p.phone2:'')+'" dir="ltr"></label></div>'+
+    '<label class="fld"><span>מייל</span><input name="email" type="email" inputmode="email" value="'+esc(p?p.email:'')+'" dir="ltr"></label>'+
+    '<datalist id="grpList">'+groups.map(function(g){return '<option value="'+esc(g)+'"></option>'}).join('')+'</datalist>'+
+    '<label class="fld"><span>הערה</span><textarea name="note" placeholder="קרבה, שמות הילדים, כל מה שיעזור לזכור">'+esc(p?p.note:'')+'</textarea></label>'+
+    '<p class="err" hidden></p>'+
+    '<div class="sheetbtns"><button type="submit" class="btn seal">שמירה</button><button type="button" class="btn ghost" data-act="close-sheet">ביטול</button>'+
+    (p?'<button type="button" class="btn danger" data-act="del-person" data-id="'+id+'" data-label="מחיקה">מחיקה</button>':'')+'</div>'+
+    (p&&n?'<p class="esub" style="margin:0">מחיקה תמחק גם '+n+' רישומים של איש הקשר.</p>':'')+
+  '</form>';
+}
+function eventSheet(id){
+  var ev=id?evById(id):null;var n=ev?db.entries.filter(function(e){return e.eid===id}).length:0;
+  return '<form data-form="event" data-id="'+(id||'')+'" novalidate>'+
+    '<div class="sheethead"><h2>'+(ev?'עריכת שמחה':'שמחה חדשה שלנו')+'</h2></div>'+
+    '<label class="fld"><span>שם השמחה</span><input name="title" list="titleSug" value="'+esc(ev?ev.title:'')+'" placeholder="למשל: חתונה של אליה" autofocus></label>'+
+    '<label class="fld"><span>תאריך (לא חובה)</span><input name="date" type="date" value="'+esc(ev?ev.date:'')+'"></label>'+
+    '<p class="err" hidden></p>'+
+    '<div class="sheetbtns"><button type="submit" class="btn seal">שמירה</button><button type="button" class="btn ghost" data-act="close-sheet">ביטול</button>'+
+    (ev?'<button type="button" class="btn danger" data-act="del-event" data-id="'+id+'" data-label="מחיקה">מחיקה</button>':'')+'</div>'+
+    (ev&&n?'<p class="esub" style="margin:0">מחיקה תמחק גם '+n+' רישומים מהשמחה הזו.</p>':'')+
+  '</form>';
+}
+function entrySheet(o){
+  var e=o.id?db.entries.filter(function(x){return x.id===o.id})[0]:null;
+  var dir=e?e.dir:(o.dir||'in'),pid=e?e.pid:o.pid,p=pById(pid)||{name:''};
+  var selEid=e&&e.eid?e.eid:(o.eid||'');
+  var evs=db.events.slice().sort(byDateDesc);
+  if(!selEid&&evs.length)selEid=evs[0].id;
+  var evOpts=evs.map(function(ev){return '<option value="'+ev.id+'"'+(ev.id===selEid?' selected':'')+'>'+esc(ev.title)+(ev.date?' · '+fmtDate(ev.date):'')+'</option>'}).join('');
+  var inTop=ui.stack.length&&ui.stack[ui.stack.length-1].type==='person';
+  return '<form data-form="entry" data-id="'+(e?e.id:'')+'" data-pid="'+pid+'" novalidate>'+
+    '<div class="sheethead"><h2>'+(e?'עריכת רישום':'רישום חדש')+'</h2><span class="who">'+esc(p.name)+'</span></div>'+
+    '<div class="seg" role="radiogroup" aria-label="כיוון"><label><input type="radio" name="dir" value="in"'+(dir==='in'?' checked':'')+'><span>הם נתנו לנו</span></label><label><input type="radio" name="dir" value="out"'+(dir==='out'?' checked':'')+'><span>אנחנו נתנו להם</span></label></div>'+
+    '<div class="f-in"'+(dir!=='in'?' hidden':'')+' style="display:grid;gap:12px">'+
+      '<label class="fld"><span>באיזו שמחה שלנו</span><select name="eid">'+evOpts+'<option value="__new"'+(evs.length?'':' selected')+'>+ שמחה חדשה שלנו…</option></select></label>'+
+      '<div class="f-newev two"'+(evs.length?' hidden':'')+'><label class="fld"><span>שם השמחה</span><input name="evtitle" list="titleSug" placeholder="חתונה של…"></label><label class="fld"><span>תאריך</span><input name="evdate" type="date"></label></div>'+
+    '</div>'+
+    '<div class="f-out two"'+(dir!=='out'?' hidden':'')+'>'+
+      '<label class="fld"><span>השמחה שלהם</span><input name="title" list="titleSug" value="'+esc(e&&e.dir==='out'?e.title:'')+'" placeholder="חתונה של הבת שלהם"></label>'+
+      '<label class="fld"><span>תאריך</span><input name="date" type="date" value="'+esc(e&&e.dir==='out'?e.date:'')+'"></label>'+
+    '</div>'+
+    '<div class="two"><label class="fld"><span>סכום במעטפה (₪)</span><input name="amount" inputmode="numeric" value="'+(e&&e.amount!=null?e.amount:'')+'" placeholder="0"></label>'+
+    '<label class="fld"><span>מתנה (לא חובה)</span><input name="gift" value="'+esc(e?e.gift:'')+'" placeholder="סט כלים, צ׳ק…"></label></div>'+
+    '<label class="fld"><span>הערה</span><input name="note" value="'+esc(e?e.note:'')+'" placeholder="באו עם הילדים, שלחו בדואר…"></label>'+
+    '<p class="err" hidden></p>'+
+    '<div class="sheetbtns"><button type="submit" class="btn seal">שמירה</button><button type="button" class="btn ghost" data-act="close-sheet">ביטול</button>'+
+    (e?'<button type="button" class="btn danger" data-act="del-entry" data-id="'+e.id+'" data-label="מחיקה">מחיקה</button>':'')+'</div>'+
+    (e&&!inTop?'<button type="button" class="linkbtn" data-act="sheet-to-person" data-id="'+pid+'">לכרטיס של '+esc(p.name)+' ←</button>':'')+
+  '</form>';
+}
+function formErr(f,msg){var p=$('.err',f);p.textContent=msg;p.hidden=false}
+
+/* ---------- toast ---------- */
+var tt;function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('show')},2600)}
+
+/* ---------- two-step delete ---------- */
+function armed(btn){
+  if(btn.dataset.armed==='1')return true;
+  btn.dataset.armed='1';btn.textContent='לחיצה נוספת מוחקת';
+  setTimeout(function(){if(btn.isConnected){btn.dataset.armed='0';btn.textContent=btn.dataset.label||'מחיקה'}},4000);
+  return false;
+}
+
+/* ---------- export / import ---------- */
+function backupText(){var d=JSON.parse(JSON.stringify(db));d.exportedAt=new Date().toISOString();return JSON.stringify(d,null,1)}
+function stamp(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function exportFile(name,text,mime){
+  var blob=new Blob([text],{type:mime});
+  var done=function(how){if(how!=='aborted'&&/json/.test(mime)){db.lastBackup=Date.now();save();render()}
+    toast(how==='shared'?'הגיבוי נשלח':how==='aborted'?'בוטל':'הקובץ נשמר בהורדות')};
+  try{var f=new File([blob],name,{type:mime});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).then(function(){done('shared')},function(err){if(err&&err.name==='AbortError')done('aborted');else download()});return}
+  }catch(e){}
+  download();
+  function download(){try{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},3000);done('downloaded')}catch(e){toast('לא הצלחנו לשמור קובץ. אפשר להעתיק את הגיבוי כטקסט.')}}
+}
+function csvText(){
+  var q=function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  var rows=[['שם','קבוצה','עיר','כתובת','טלפון','טלפון נוסף','כיוון','שמחה','תאריך','סכום','מתנה','הערה']];
+  db.entries.map(enrich).sort(byDateDesc).forEach(function(e){var p=pById(e.pid)||{};
+    rows.push([p.name,p.group,p.city,p.address,p.phone,p.phone2,e.dir==='in'?'הם נתנו לנו':'אנחנו נתנו להם',e.title,fmtDate(e.date),e.amount==null?'':e.amount,e.gift,e.note])});
+  return '﻿'+rows.map(function(r){return r.map(q).join(',')}).join('\r\n');
+}
+function parseBackup(text){
+  try{var d=JSON.parse(text);if(d&&Array.isArray(d.people)&&Array.isArray(d.entries)){d.events=Array.isArray(d.events)?d.events:[];return d}}catch(e){}
+  return null;
+}
+
+/* ---------- quick add (event page) ---------- */
+function updateSug(){
+  var inp=$('#qn'),box=$('#qsug');if(!inp||!box)return;
+  var v=inp.value.trim();ui.qpid=null;
+  if(!v){box.hidden=true;box.innerHTML='';return}
+  var low=v.toLowerCase();
+  var m=db.people.filter(function(p){return p.name.toLowerCase().indexOf(low)>=0}).sort(function(a,b){
+    var ai=a.name.toLowerCase().indexOf(low),bi=b.name.toLowerCase().indexOf(low);return ai-bi||heCmp(a.name,b.name)}).slice(0,6);
+  var exact=db.people.some(function(p){return p.name.trim()===v});
+  box.innerHTML=m.map(function(p){return '<button type="button" data-act="pick-sug" data-id="'+p.id+'"><span>'+esc(p.name)+'</span><small>'+esc(p.group||'')+'</small></button>'}).join('')+
+    (exact?'':'<button type="button" class="new" data-act="pick-new"><span>+ איש קשר חדש: '+esc(v)+'</span></button>');
+  box.hidden=false;
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-act]');if(!b)return;
+  var a=b.dataset.act,id=b.dataset.id;
+  switch(a){
+    case 'tab': if(ui.stack.length){ui.stack=[];}ui.tab=b.dataset.tab;closeSheetDom();render();window.scrollTo(0,0);syncHist();break;
+    case 'group': ui.group=b.dataset.g;render();break;
+    case 'open-person': openView('person',id);break;
+    case 'open-event': ui.evSort='amount';openView('event',id);break;
+    case 'back': popView(false);break;
+    case 'new-person': openSheet(personSheet(null));break;
+    case 'edit-person': openSheet(personSheet(id));break;
+    case 'new-event': openSheet(eventSheet(null));break;
+    case 'edit-event': openSheet(eventSheet(id));break;
+    case 'new-entry': openSheet(entrySheet({pid:b.dataset.pid,dir:b.dataset.dir}));break;
+    case 'edit-entry': openSheet(entrySheet({id:id}));break;
+    case 'close-sheet': closeSheet();break;
+    case 'sheet-to-person': closeSheetDom();ui.stack.push({type:'person',id:id,y:window.scrollY});render();window.scrollTo(0,0);syncHist();break;
+    case 'del-person':
+      if(!armed(b))return;
+      db.people=db.people.filter(function(p){return p.id!==id});db.entries=db.entries.filter(function(e){return e.pid!==id});save();
+      closeSheetDom();ui.stack=ui.stack.filter(function(s){return !(s.type==='person'&&s.id===id)});render();syncHist();toast('איש הקשר נמחק');break;
+    case 'del-event':
+      if(!armed(b))return;
+      db.events=db.events.filter(function(e){return e.id!==id});db.entries=db.entries.filter(function(e){return e.eid!==id||e.dir!=='in'});save();
+      closeSheetDom();ui.stack=ui.stack.filter(function(s){return !(s.type==='event'&&s.id===id)});render();syncHist();toast('השמחה נמחקה');break;
+    case 'del-entry':
+      if(!armed(b))return;
+      db.entries=db.entries.filter(function(e){return e.id!==id});save();closeSheet();render();toast('הרישום נמחק');break;
+    case 'pick-sug':
+      var p=pById(id);if(p){$('#qn').value=p.name;ui.qpid=p.id;$('#qsug').hidden=true;$('#qa').focus()}break;
+    case 'pick-new': ui.qpid=null;$('#qsug').hidden=true;$('#qa').focus();break;
+    case 'pick-contact':
+      navigator.contacts.select(['name','tel'],{multiple:false}).then(function(r){if(r&&r[0]){var f=b.closest('form');
+        if(r[0].name&&r[0].name[0])f.name.value=r[0].name[0];if(r[0].tel&&r[0].tel[0])f.phone.value=r[0].tel[0]}}).catch(function(){});break;
+    case 'clear-demo': db=blank();save();ui.stack=[];render();toast('הפנקס ריק ומוכן');break;
+    case 'wipe':
+      if(!db.demo&&!armed(b))return;
+      db=blank();save();render();toast('כל הנתונים נמחקו');break;
+    case 'export-json': exportFile('פנקס-שמחות-גיבוי-'+stamp()+'.json',backupText(),'application/json');break;
+    case 'export-csv': exportFile('פנקס-שמחות-'+stamp()+'.csv',csvText(),'text/csv');break;
+    case 'copy-json':
+      var t=backupText();
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){db.lastBackup=Date.now();save();render();toast('הגיבוי הועתק. אפשר להדביק בוואטסאפ לעצמכם.')},function(){showCopyBox(t)})}else showCopyBox(t);
+      break;
+    case 'import-text':
+      var d=parseBackup(($('#imptext')||{}).value||'');if(!d){toast('הטקסט הזה לא נראה כמו גיבוי של הפנקס');return}
+      ui.pendingImport=d;render();break;
+    case 'do-import':
+      if(!armed(b))return;
+      db=ui.pendingImport;db.demo=false;ui.pendingImport=null;save();render();toast('הגיבוי שוחזר');break;
+    case 'cancel-import': ui.pendingImport=null;render();break;
+  }
+});
+function showCopyBox(t){var ta=$('#imptext');if(ta){ta.value=t;ta.focus();ta.select();toast('סמנו והעתיקו את הטקסט בתיבה')}}
+
+document.addEventListener('input',function(ev){
+  var t=ev.target;
+  if(t.id==='q'){ui.q=t.value;fillPeople()}
+  else if(t.id==='qn'){updateSug()}
+});
+document.addEventListener('change',function(ev){
+  var t=ev.target;
+  if(t.id==='psort'){ui.sort=t.value;fillPeople()}
+  else if(t.id==='esort'){ui.evSort=t.value;render()}
+  else if(t.id==='impfile'&&t.files&&t.files[0]){
+    var r=new FileReader();r.onload=function(){var d=parseBackup(r.result);if(!d){toast('הקובץ הזה לא נראה כמו גיבוי של הפנקס');return}ui.pendingImport=d;render()};r.readAsText(t.files[0]);
+  }
+  else if(t.name==='dir'){var f=t.closest('form');$('.f-in',f).hidden=t.value!=='in';$('.f-out',f).hidden=t.value!=='out'}
+  else if(t.name==='eid'){var f2=t.closest('form');$('.f-newev',f2).hidden=t.value!=='__new'}
+});
+
+document.addEventListener('submit',function(ev){
+  ev.preventDefault();
+  var f=ev.target,kind=f.dataset.form,id=f.dataset.id;
+  if(kind==='person'){
+    var name=f.name.value.trim();if(!name)return formErr(f,'חסר שם');
+    var val=function(n){return (f.elements[n].value||'').trim()};
+    var data={name:name,group:val('group'),city:val('city'),address:val('address'),phone:val('phone'),phone2:val('phone2'),email:val('email'),note:val('note')};
+    if(id){Object.assign(pById(id),data);save();closeSheet();render();toast('נשמר')}
+    else{var p=Object.assign({id:uid(),ts:Date.now()},data);db.people.push(p);save();closeSheetDom();ui.stack.push({type:'person',id:p.id,y:window.scrollY});render();window.scrollTo(0,0);syncHist();toast('איש הקשר נוסף')}
+  }
+  else if(kind==='event'){
+    var title=f.title.value.trim();if(!title)return formErr(f,'חסר שם לשמחה');
+    if(id){var e=evById(id);e.title=title;e.date=f.date.value;save();closeSheet();render();toast('נשמר')}
+    else{var ne={id:uid(),title:title,date:f.date.value,ts:Date.now()};db.events.push(ne);save();closeSheetDom();ui.stack.push({type:'event',id:ne.id,y:window.scrollY});render();window.scrollTo(0,0);syncHist();
+      var q=$('#qn');if(q)q.focus({preventScroll:true})}
+  }
+  else if(kind==='entry'){
+    var dir=f.querySelector('input[name="dir"]:checked').value;
+    var rec={dir:dir,amount:parseAmount(f.amount.value),gift:f.gift.value.trim(),note:f.note.value.trim(),eid:'',title:'',date:''};
+    if(dir==='in'){
+      var eid=f.eid.value;
+      if(eid==='__new'){var et=f.evtitle.value.trim();if(!et)return formErr(f,'חסר שם לשמחה החדשה');
+        var nev={id:uid(),title:et,date:f.evdate.value,ts:Date.now()};db.events.push(nev);eid=nev.id}
+      rec.eid=eid;
+    }else{
+      rec.title=f.title.value.trim();if(!rec.title)return formErr(f,'חסר שם לשמחה שלהם');rec.date=f.date.value;
+    }
+    if(id){Object.assign(db.entries.filter(function(x){return x.id===id})[0],rec)}
+    else{db.entries.push(Object.assign({id:uid(),pid:f.dataset.pid,ts:Date.now()},rec))}
+    save();closeSheet();render();toast('נשמר');
+  }
+  else if(kind==='quick'){
+    var nm=$('#qn').value.trim();if(!nm){$('#qn').focus();toast('חסר שם');return}
+    var pid=ui.qpid;
+    if(!pid){var ex=db.people.filter(function(p){return p.name.trim()===nm})[0];if(ex)pid=ex.id}
+    var created=false;
+    if(!pid){var np={id:uid(),name:nm,group:'',phone:'',note:'',ts:Date.now()};db.people.push(np);pid=np.id;created=true}
+    var dup=db.entries.some(function(x){return x.pid===pid&&x.eid===f.dataset.eid&&x.dir==='in'});
+    var amt=parseAmount($('#qa').value),nt=$('#qnote').value.trim();
+    db.entries.push({id:uid(),pid:pid,dir:'in',eid:f.dataset.eid,title:'',date:'',amount:amt,gift:'',note:nt,ts:Date.now()});
+    save();ui.qpid=null;var y=window.scrollY;render();window.scrollTo(0,y);
+    var qn=$('#qn');if(qn)qn.focus({preventScroll:true});
+    toast((dup?'שימו לב: כבר היה רישום ל'+nm+' בשמחה הזו. ':'')+'נרשם: '+nm+(amt!=null?' '+money(amt):'')+(created?' (איש קשר חדש)':''));
+  }
+});
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&ui.sheet)closeSheet()});
+
+/* ---------- offline + start ---------- */
+if(topLevel&&'serviceWorker' in navigator&&location.protocol==='https:'){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+}
+render();
+})();
+</script>
