@@ -342,7 +342,7 @@ function demo(){
   return {v:2,demo:true,people:people,events:events,entries:entries,lastBackup:0};
 }
 var db=load();
-if(!db||(db.demo&&db.v!==2)){db=demo();save()}
+if(!db||db.demo){db=blank();save()}
 
 var IC=(function(){
   var s=function(d){return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'};

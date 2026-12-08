@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION on every update so phones pick up the new files.
-const VERSION = 'pinkas-v1';
+const VERSION = 'pinkas-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)));
